@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Library Management System</title>
+</head>
+
+<body>
+
+<h2>Library Management System</h2>
+
+<h3>Add Book</h3>
+
+<input id="id" placeholder="Book ID"><br><br>
+<input id="name" placeholder="Book Name"><br><br>
+<input id="author" placeholder="Author"><br><br>
+<input id="qty" placeholder="Quantity"><br><br>
+
+<button onclick="addBook()">Add Book</button>
+
+<h3>Books List</h3>
+
+<button onclick="getBooks()">View Books</button>
+
+<ul id="list"></ul>
+
+<script>
+
+async function addBook(){
+
+const data={
+bookId:document.getElementById("id").value,
+bookName:document.getElementById("name").value,
+author:document.getElementById("author").value,
+quantity:document.getElementById("qty").value
+}
+
+await fetch("/add-book",{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(data)
+})
+
+alert("Book Added")
+
+}
+
+async function getBooks(){
+
+const res=await fetch("/books")
+const books=await res.json()
+
+let list=document.getElementById("list")
+list.innerHTML=""
+
+books.forEach(b=>{
+list.innerHTML+=`<li>
+${b.bookName} - ${b.author} (Qty:${b.quantity})
+<button onclick="issueBook(${b.bookId})">Issue</button>
+<button onclick="returnBook(${b.bookId})">Return</button>
+</li>`
+})
+
+}
+
+async function issueBook(id){
+await fetch(`/issue-book/${id}`,{method:"PUT"})
+getBooks()
+}
+
+async function returnBook(id){
+await fetch(`/return-book/${id}`,{method:"PUT"})
+getBooks()
+}
+
+</script>
+
+</body>
+</html>
